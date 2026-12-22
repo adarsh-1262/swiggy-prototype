@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Swiggy Campus · Concept prototype</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --or:#FC8019; --or-d:#D9620A; --or-l:#FFF1E6; --ink:#1C1C1E; --mut:#686B78; --line:#ECEAE7; --bg:#F4F2EF; --card:#fff; --green:#1E8E4E; --green-l:#E7F5EC; --red:#C2372B; }
+  html,body { height:100%; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color:var(--ink); background:#2A2A2E; display:flex; justify-content:center; }
+  #phone { width:100%; max-width:420px; min-height:100%; background:var(--bg); position:relative; display:flex; flex-direction:column; }
+  @media (min-width: 600px) { body { padding:20px 0; } #phone { min-height:auto; height:860px; border-radius:28px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.5); } }
+  .proto-tag { background:var(--ink); color:#fff; font-size:10.5px; text-align:center; padding:4px 8px; letter-spacing:.02em; }
+  .proto-tag b { color:#FFB27A; }
+  header.app { background:#fff; padding:12px 16px 10px; display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--line); }
+  header.app .back { border:none; background:none; font-size:20px; cursor:pointer; width:28px; }
+  header.app h2 { font-size:16px; font-weight:700; flex:1; }
+  header.app .loc { font-size:11px; color:var(--mut); }
+  .chip-mode { background:var(--or); color:#fff; font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:99px; }
+  main { flex:1; overflow-y:auto; padding:14px 14px 90px; }
+  nav.tabs { position:absolute; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line); display:grid; grid-template-columns:repeat(4,1fr); }
+  nav.tabs button { border:none; background:none; padding:9px 0 11px; font-size:11px; color:var(--mut); cursor:pointer; font-family:inherit; }
+  nav.tabs button .i { display:block; font-size:19px; margin-bottom:1px; }
+  nav.tabs button.on { color:var(--or-d); font-weight:700; }
+  nav.tabs .badge { background:var(--or); color:#fff; border-radius:99px; font-size:9.5px; padding:0 5px; margin-left:2px; }
+  h3 { font-size:15px; margin:16px 2px 8px; display:flex; justify-content:space-between; align-items:baseline; }
+  h3 small { font-size:11px; color:var(--mut); font-weight:500; }
+  .card { background:var(--card); border-radius:14px; padding:13px; margin-bottom:10px; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+  .row { display:flex; align-items:center; gap:10px; }
+  .grow { flex:1; min-width:0; }
+  .mut { color:var(--mut); font-size:12px; }
+  .tiny { font-size:11px; color:var(--mut); }
+  .btn { border:none; border-radius:10px; background:var(--or); color:#fff; font-weight:700; font-size:14px; padding:12px 14px; cursor:pointer; font-family:inherit; width:100%; }
+  .btn:disabled { background:#CFCBC6; cursor:not-allowed; }
+  .btn.sec { background:#fff; color:var(--or-d); border:1.5px solid var(--or); }
+  .btn.sm { width:auto; padding:7px 12px; font-size:12.5px; border-radius:8px; }
+  .btn.ghost { background:none; color:var(--or-d); padding:6px 4px; width:auto; font-size:12.5px; }
+  .opt { display:block; width:100%; text-align:left; border:1.5px solid var(--line); background:#fff; border-radius:12px; padding:11px 12px; margin-bottom:8px; cursor:pointer; font-family:inherit; font-size:13.5px; }
+  .opt.on { border-color:var(--or); background:var(--or-l); }
+  .seg { display:flex; background:#E9E6E2; border-radius:10px; padding:3px; gap:3px; }
+  .seg button { flex:1; border:none; background:none; border-radius:8px; padding:7px 4px; font-size:12.5px; cursor:pointer; font-family:inherit; color:var(--mut); }
+  .seg button.on { background:#fff; color:var(--ink); font-weight:700; box-shadow:0 1px 2px rgba(0,0,0,.08); }
+  .hero { background:linear-gradient(135deg,#FC8019,#E2580B); color:#fff; border-radius:16px; padding:15px; margin-bottom:6px; }
+  .hero h1 { font-size:20px; line-height:1.2; }
+  .hero p { font-size:12.5px; opacity:.92; margin-top:4px; }
+  .batch { border:1.5px solid var(--or); }
+  .prog { height:8px; background:#EFEAE5; border-radius:99px; overflow:hidden; margin:8px 0 4px; position:relative; }
+  .prog i { display:block; height:100%; background:var(--or); border-radius:99px; transition:width .4s; }
+  .prog .min { position:absolute; top:-2px; width:2px; height:12px; background:var(--ink); }
+  .save { background:var(--green-l); color:var(--green); font-weight:700; font-size:11.5px; padding:3px 8px; border-radius:6px; display:inline-block; }
+  .tag { font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:5px; background:var(--or-l); color:var(--or-d); display:inline-block; }
+  .tag.g { background:var(--green-l); color:var(--green); }
+  .tag.k { background:#EEE; color:var(--mut); }
+  .hscroll { display:flex; gap:10px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+  .hscroll .card { min-width:150px; margin:0; }
+  .food { width:56px; height:56px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:30px; background:var(--or-l); flex-shrink:0; }
+  .veg { width:12px; height:12px; border:1.5px solid var(--green); display:inline-flex; align-items:center; justify-content:center; margin-right:4px; vertical-align:-1px; }
+  .veg::after { content:""; width:5px; height:5px; border-radius:50%; background:var(--green); }
+  .veg.nv { border-color:var(--red); } .veg.nv::after { background:var(--red); }
+  .qty { display:flex; align-items:center; border:1.5px solid var(--or); border-radius:8px; overflow:hidden; }
+  .qty button { border:none; background:#fff; color:var(--or-d); width:28px; height:28px; font-size:16px; font-weight:700; cursor:pointer; }
+  .qty span { min-width:22px; text-align:center; font-weight:700; font-size:13px; }
+  .add { border:1.5px solid var(--or); background:#fff; color:var(--or-d); font-weight:800; border-radius:8px; padding:5px 14px; cursor:pointer; font-size:12.5px; font-family:inherit; }
+  .av { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:12px; flex-shrink:0; }
+  .line { display:flex; justify-content:space-between; font-size:13px; padding:4px 0; }
+  .line.tot { border-top:1px dashed #CCC; margin-top:4px; padding-top:8px; font-weight:800; font-size:14.5px; }
+  .paid { color:var(--green); font-weight:700; font-size:12px; }
+  .unpaid { color:var(--red); font-weight:700; font-size:12px; }
+  .steps { position:relative; padding-left:24px; }
+  .steps .s { position:relative; padding:0 0 16px; font-size:13px; }
+  .steps .s::before { content:""; position:absolute; left:-19px; top:3px; width:12px; height:12px; border-radius:50%; background:#D8D3CD; }
+  .steps .s::after { content:""; position:absolute; left:-14px; top:16px; width:2px; height:calc(100% - 14px); background:#E3DED8; }
+  .steps .s:last-child::after { display:none; }
+  .steps .s.done::before { background:var(--green); } .steps .s.cur::before { background:var(--or); box-shadow:0 0 0 4px var(--or-l); }
+  .steps .s.cur { font-weight:700; }
+  .code { font-size:34px; font-weight:800; letter-spacing:.3em; text-align:center; background:var(--ink); color:#fff; border-radius:12px; padding:12px; }
+  .toast { position:absolute; left:50%; bottom:86px; transform:translateX(-50%); background:var(--ink); color:#fff; padding:9px 14px; border-radius:10px; font-size:12.5px; z-index:20; max-width:90%; text-align:center; animation:fade .2s; }
+  @keyframes fade { from { opacity:0; transform:translate(-50%,6px);} }
+  .src { font-size:10.5px; display:inline-flex; gap:4px; align-items:center; padding:2px 7px; border-radius:6px; background:#EEE; color:var(--mut); }
+  .src.live { background:var(--green-l); color:var(--green); }
+  input[type=text], input[type=url], input[type=number] { width:100%; padding:9px 10px; border:1.5px solid var(--line); border-radius:9px; font-family:inherit; font-size:13px; }
+  label.f { font-size:11.5px; color:var(--mut); display:block; margin:8px 0 4px; }
+  .stick { position:sticky; bottom:-90px; }
+  .cartbar { position:absolute; left:10px; right:10px; bottom:66px; background:var(--green); color:#fff; border-radius:12px; padding:11px 14px; display:flex; justify-content:space-between; align-items:center; font-weight:700; font-size:13.5px; cursor:pointer; z-index:5; box-shadow:0 6px 18px rgba(0,0,0,.18); }
+</style>
+</head>
+<body>
+<div id="phone">
+  <div class="proto-tag"><b>CONCEPT PROTOTYPE</b> · Food for Thought 2.0 entry · not an official Swiggy product · no real orders or payments</div>
+  <header class="app" id="hdr"></header>
+  <main id="main"></main>
+  <div id="cartbar"></div>
+  <nav class="tabs" id="tabs"></nav>
+</div>
+
+<script>
+/* ===================== CONFIG (illustrative assumptions, editable in Settings) ===================== */
+const DEFAULT_FEES = { soloDeliveryPerOrder: 35, platformPerPerson: 5, batchFeePerPerson: 10 };
+
+/* ===================== DATA LAYER =====================
+   DataSource is an adapter. "simulated" uses the seeded demo data below.
+   "mcp" calls a Swiggy MCP server through a JSON-RPC proxy URL that you configure in Settings.
+   If the MCP call fails, the app falls back to simulated data and says so on screen; it never fakes a live result. */
+const SEED = {
+  campuses: [
+    { id:'glb', name:'GL Bajaj Institute', area:'Knowledge Park III, Greater Noida', hubs:[
+      { id:'h1', name:'Boys Hostel Gate – Hub A', note:'Hot-box counter next to the security cabin' },
+      { id:'h2', name:'Girls Hostel Reception – Hub B', note:'Collect from the reception window, show your code' },
+      { id:'h3', name:'Main Gate Food Point – Hub C', note:'For day scholars and PG residents' } ] },
+    { id:'pg', name:'Knowledge Park PG Cluster', area:'Near Pari Chowk, Greater Noida', hubs:[
+      { id:'h4', name:'Sunrise PG Lobby – Hub D', note:'Shared rack at the lobby, 15-minute window' } ] },
+  ],
+  restaurants: [
+    { id:'r1', name:'Biryani Bros', cuisine:'Biryani · North Indian', rating:4.3, eta:'Batch 8:30 pm', emoji:'🍛', menu:[
+      { id:'m1', name:'Veg Dum Biryani', price:119, veg:true, emoji:'🍚', student:true },
+      { id:'m2', name:'Chicken Dum Biryani', price:149, veg:false, emoji:'🍗', student:true },
+      { id:'m3', name:'Paneer Rice Combo + Raita', price:120, veg:true, emoji:'🥘', student:true },
+      { id:'m4', name:'Double Egg Biryani', price:129, veg:false, emoji:'🥚' },
+      { id:'m5', name:'Gulab Jamun (2 pc)', price:49, veg:true, emoji:'🍡' } ] },
+    { id:'r2', name:'Chai & Rolls Co.', cuisine:'Rolls · Snacks', rating:4.2, eta:'Batch 5:15 pm', emoji:'🌯', menu:[
+      { id:'m6', name:'Paneer Tikka Roll', price:89, veg:true, emoji:'🌯', student:true },
+      { id:'m7', name:'Chicken Seekh Roll', price:109, veg:false, emoji:'🌯', student:true },
+      { id:'m8', name:'Masala Chai (large)', price:30, veg:true, emoji:'☕' },
+      { id:'m9', name:'Bun Maska', price:40, veg:true, emoji:'🍞' } ] },
+    { id:'r3', name:'Dosa Junction', cuisine:'South Indian', rating:4.4, eta:'Batch 1:10 pm', emoji:'🥞', menu:[
+      { id:'m10', name:'Masala Dosa', price:79, veg:true, emoji:'🥞', student:true },
+      { id:'m11', name:'Idli Vada Combo', price:69, veg:true, emoji:'🍙', student:true },
+      { id:'m12', name:'Mysore Masala Dosa', price:99, veg:true, emoji:'🥞' },
+      { id:'m13', name:'Filter Coffee', price:35, veg:true, emoji:'☕' } ] },
+    { id:'r4', name:'Pizza Corner Campus', cuisine:'Pizza · Fast food', rating:4.1, eta:'Batch 9:45 pm', emoji:'🍕', menu:[
+      { id:'m14', name:'Margherita (7")', price:99, veg:true, emoji:'🍕', student:true },
+      { id:'m15', name:'Chicken Tikka Pizza (7")', price:149, veg:false, emoji:'🍕' },
+      { id:'m16', name:'Garlic Bread', price:69, veg:true, emoji:'🥖' } ] },
+  ],
+  batches: [
+    { id:'b1', rid:'r1', label:'Dinner batch', time:'8:30 pm', cutoff:'7:45 pm', joined:11, min:8, cap:20, hub:'h1' },
+    { id:'b2', rid:'r2', label:'Evening snack batch', time:'5:15 pm', cutoff:'4:30 pm', joined:5, min:8, cap:15, hub:'h3' },
+    { id:'b3', rid:'r4', label:'Late-night batch', time:'9:45 pm', cutoff:'9:00 pm', joined:14, min:8, cap:20, hub:'h1' },
+    { id:'b4', rid:'r3', label:'Lunch-break batch', time:'1:10 pm', cutoff:'12:25 pm', joined:9, min:8, cap:15, hub:'h3' },
+  ],
+  friends: [
+    { id:'u2', name:'Rahul', color:'#5B6CF0', pick:['m2'] },
+    { id:'u3', name:'Priya', color:'#D9468F', pick:['m1','m5'] },
+    { id:'u4', name:'Aman', color:'#14967A', pick:['m3'] },
+  ],
+};
+
+const DataSource = {
+  status: 'simulated', note: '',
+  async call(tool, args) {
+    const st = S.settings;
+    if (st.source !== 'mcp' || !st.mcpUrl) return null;
+    const res = await fetch(st.mcpUrl, { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ jsonrpc:'2.0', id:Date.now(), method:'tools/call', params:{ name: tool, arguments: args } }) });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const j = await res.json(); if (j.error) throw new Error(j.error.message || 'MCP error');
+    return j.result;
+  },
+  /* Map an MCP restaurant-search result onto the app's restaurant shape. Adjust the field names to match the real tool schema. */
+  normalise(result) {
+    const text = (result && result.content || []).map(c => c.text || '').join('');
+    let arr; try { arr = JSON.parse(text); } catch { arr = result && result.structuredContent && result.structuredContent.restaurants; }
+    if (!Array.isArray(arr) || !arr.length) return null;
+    return arr.slice(0, 8).map((r, i) => ({ id:'live'+i, name:r.name||r.restaurant_name||'Restaurant', cuisine:(r.cuisines||r.cuisine||'').toString(), rating:r.rating||r.avg_rating||'–', eta:r.eta||r.delivery_time||'', emoji:'🍽️', live:true,
+      menu:(r.menu||[]).slice(0,8).map((m,j)=>({ id:'lm'+i+'_'+j, name:m.name, price:Math.round(m.price||m.final_price||0), veg:!!m.veg, emoji:'🍽️' })) }));
+  },
+  async restaurants() {
+    if (S.settings.source === 'mcp') {
+      try {
+        const camp = SEED.campuses.find(c => c.id === S.campus) || SEED.campuses[0];
+        const r = await this.call(S.settings.mcpTool || 'search_restaurants', { location: camp.area, query: 'student meals under 150' });
+        const live = this.normalise(r);
+        if (live) { this.status = 'live'; this.note = 'Live via Swiggy MCP'; return live.concat(SEED.restaurants); }
+        throw new Error('empty result');
+      } catch (e) { this.status = 'fallback'; this.note = 'MCP unavailable (' + e.message + '), using simulated data'; return SEED.restaurants; }
+    }
+    this.status = 'simulated'; this.note = 'Simulated demo data'; return SEED.restaurants;
+  },
+};
+
+/* ===================== STATE ===================== */
+const KEY = 'swiggyCampusProto.v1';
+const fresh = () => ({
+  screen:'onboard', stack:[], tab:'home', onboardStep:0,
+  campus:null, hub:null, diet:'any', budget:150,
+  rid:null, mode:'solo',           // solo cart vs group cart
+  cart:{},                          // me: {itemId: qty}
+  group:null,                       // {code, members:[{id,name,color,items:{}}], split:'item'}
+  delivery:'batch', batchId:null,
+  payments:{}, order:null, orderStage:0,
+  points:120, history:[{t:'Welcome bonus · Student Rewards', p:120}],
+  batches: JSON.parse(JSON.stringify(SEED.batches)),
+  settings:{ source:'simulated', mcpUrl:'', mcpTool:'search_restaurants', fees:{...DEFAULT_FEES} },
+});
+let S; try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch { S = fresh(); }
+let RESTS = SEED.restaurants;
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const $ = s => document.querySelector(s);
+const rupee = n => '₹' + (Math.round(n * 100) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const allItems = () => RESTS.flatMap(r => r.menu.map(m => ({ ...m, rid: r.id })));
+const item = id => allItems().find(m => m.id === id);
+const rest = id => RESTS.find(r => r.id === id);
+const campus = () => SEED.campuses.find(c => c.id === S.campus);
+const hub = id => SEED.campuses.flatMap(c => c.hubs).find(h => h.id === id);
+const batch = id => S.batches.find(b => b.id === id);
+const batchFor = rid => S.batches.find(b => b.rid === rid);
+
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; $('#phone').appendChild(t); setTimeout(() => t.remove(), 2200); }
+function go(screen, opts = {}) { if (!opts.replace) S.stack.push(S.screen); S.screen = screen; save(); render(); $('#main').scrollTop = 0; }
+function back() { S.screen = S.stack.pop() || 'home'; save(); render(); }
+function tab(t) { S.tab = t; S.stack = []; S.screen = t; save(); render(); }
+
+/* ===================== MONEY ===================== */
+function members() {
+  const me = { id:'u1', name:'You', color:'#FC8019', items:S.cart };
+  return S.mode === 'group' && S.group ? [me, ...S.group.members] : [me];
+}
+const sub = items => Object.entries(items).reduce((a, [id, q]) => a + (item(id)?.price || 0) * q, 0);
+function bill() {
+  const f = S.settings.fees, ms = members().filter(m => sub(m.items) > 0), n = Math.max(ms.length, 1);
+  const food = ms.reduce((a, m) => a + sub(m.items), 0);
+  const isBatch = S.delivery === 'batch';
+  const soloFeeEach = f.soloDeliveryPerOrder / n + f.platformPerPerson;
+  const feeEach = isBatch ? f.batchFeePerPerson : soloFeeEach;
+  const split = S.group?.split || 'item';
+  const shares = ms.map(m => {
+    const own = split === 'equal' ? food / n : sub(m.items);
+    return { ...m, food: own, fee: feeEach, total: own + feeEach };
+  });
+  return { ms, n, food, feeEach, soloFeeEach, fees: feeEach * n, total: food + feeEach * n, shares,
+           saving: (soloFeeEach - f.batchFeePerPerson) * n };
+}
+
+/* ===================== RENDER ===================== */
+function render() {
+  const s = S.screen;
+  const hdr = $('#hdr'), main = $('#main'), tabs = $('#tabs'), cb = $('#cartbar');
+  cb.innerHTML = '';
+  const showTabs = !['onboard'].includes(s);
+  tabs.style.display = showTabs ? 'grid' : 'none';
+  const gCount = S.group ? S.group.members.length + 1 : 0;
+  tabs.innerHTML = [['home','🏠','Campus'],['batches','🚚','Batches'],['group','👥','Group' + (gCount ? `<span class="badge">${gCount}</span>` : '')],['rewards','🎁','Rewards']]
+    .map(([k,i,l]) => `<button class="${S.tab===k?'on':''}" onclick="tab('${k}')"><span class="i">${i}</span>${l}</button>`).join('');
+  const backBtn = S.stack.length && s !== 'onboard' ? `<button class="back" onclick="back()">←</button>` : '';
+  const c = campus();
+  const head = (title) => `${backBtn}<div class="grow"><h2>${title}</h2>${c ? `<div class="loc">📍 ${hub(S.hub)?.name || c.name}</div>` : ''}</div>${c ? '<span class="chip-mode">CAMPUS MODE</span>' : ''}`;
+  const V = VIEWS[s] || VIEWS.home;
+  const out = V();
+  hdr.innerHTML = head(out.title);
+  hdr.style.display = s === 'onboard' ? 'none' : 'flex';
+  main.innerHTML = out.html;
+  if (out.after) out.after();
+}
+
+const VIEWS = {
+/* ---------- 1. ONBOARDING ---------- */
+onboard() {
+  const st = S.onboardStep;
+  if (st === 0) return { title:'', html: `
+    <div style="padding:30px 6px 10px">
+      <div style="font-size:44px">🎓🍛</div>
+      <h1 style="font-size:28px; line-height:1.15; margin:12px 0 6px">Turn on <span style="color:var(--or-d)">Campus Mode</span></h1>
+      <p class="mut" style="font-size:14px">Eat Smart. Spend Less. Together.</p>
+      <div class="card" style="margin-top:22px">
+        <div class="row" style="margin-bottom:10px"><span style="font-size:22px">🚚</span><div><b>Campus Batch</b><div class="mut">Join a scheduled order from your hostel and share one delivery trip. Pay about ₹10 in fees instead of ₹40.</div></div></div>
+        <div class="row" style="margin-bottom:10px"><span style="font-size:22px">👥</span><div><b>Group cart, split pay</b><div class="mut">Everyone adds their own food and pays only their own share.</div></div></div>
+        <div class="row"><span style="font-size:22px">📍</span><div><b>Campus Hub pickup</b><div class="mut">Collect at your hostel gate with a 4-digit code.</div></div></div>
+      </div>
+      <button class="btn" style="margin-top:14px" onclick="S.onboardStep=1;save();render()">Get started</button>
+      <p class="tiny" style="text-align:center; margin-top:10px">Works with your Swiggy Student Rewards account</p>
+    </div>` };
+  if (st === 1) return { title:'', html: `
+    <div style="padding:18px 4px"><p class="tiny">STEP 1 OF 2</p><h1 style="font-size:22px; margin:6px 0 14px">Where do you live?</h1>
+    ${SEED.campuses.map(cp => `<div class="mut" style="margin:12px 2px 6px"><b style="color:var(--ink)">${cp.name}</b> · ${cp.area}</div>` +
+      cp.hubs.map(h => `<button class="opt ${S.hub===h.id?'on':''}" onclick="S.campus='${cp.id}';S.hub='${h.id}';save();render()">📍 ${h.name}<div class="tiny">${h.note}</div></button>`).join('')).join('')}
+    <button class="btn" style="margin-top:8px" ${S.hub?'':'disabled'} onclick="S.onboardStep=2;save();render()">Continue</button></div>` };
+  return { title:'', html: `
+    <div style="padding:18px 4px"><p class="tiny">STEP 2 OF 2</p><h1 style="font-size:22px; margin:6px 0 14px">Your food preferences</h1>
+    <label class="f">Diet</label>
+    <div class="seg">${[['any','Any'],['veg','Veg only'],['nonveg','Non-veg']].map(([k,l])=>`<button class="${S.diet===k?'on':''}" onclick="S.diet='${k}';save();render()">${l}</button>`).join('')}</div>
+    <label class="f" style="margin-top:14px">Typical budget per meal</label>
+    <div class="seg">${[100,150,200].map(b=>`<button class="${S.budget===b?'on':''}" onclick="S.budget=${b};save();render()">Under ₹${b}</button>`).join('')}</div>
+    <div class="card" style="margin-top:16px; background:var(--or-l)"><b>Why we ask</b><div class="mut">Campus Smart shows meals that fit your budget and diet first. Over-budget items are marked, never hidden.</div></div>
+    <button class="btn" style="margin-top:8px" onclick="S.onboardStep=3;S.stack=[];S.screen='home';S.tab='home';save();loadData()">Enter Swiggy Campus</button></div>` };
+},
+
+/* ---------- 2. HOME ---------- */
+home() {
+  const fit = allItems().filter(m => m.price <= S.budget && (S.diet === 'any' || (S.diet === 'veg' ? m.veg : !m.veg)))
+    .sort((a, b) => (b.student ? 1 : 0) - (a.student ? 1 : 0) || a.price - b.price).slice(0, 8);
+  const top = S.batches[0];
+  const tr = rest(top.rid);
+  return { title:'Swiggy Campus', html: `
+    <div class="hero"><h1>Dinner batch to your hostel at ${top.time}</h1><p>${top.joined} students have joined the ${tr.name} batch. Join to cut your fees from ${rupee(S.settings.fees.soloDeliveryPerOrder + S.settings.fees.platformPerPerson)} to ${rupee(S.settings.fees.batchFeePerPerson)}.</p>
+      <button class="btn sec sm" style="margin-top:10px; border-color:#fff" onclick="openRest('${top.rid}')">Join batch →</button></div>
+    <div class="row" style="justify-content:space-between; margin-top:6px"><span class="src ${DataSource.status==='live'?'live':''}">● ${DataSource.note || 'Simulated demo data'}</span><button class="btn ghost" onclick="go('settings')">⚙ Settings</button></div>
+    <h3>Live campus batches <small>orders close 45 min before arrival</small></h3>
+    ${S.batches.map(batchCard).join('')}
+    <h3>Under ₹${S.budget} for you <small>Campus Smart · ${S.diet==='any'?'all diets':S.diet==='veg'?'veg':'non-veg'}</small></h3>
+    <div class="hscroll">${fit.map(m => `<div class="card" style="cursor:pointer" onclick="openRest('${m.rid}')"><div class="food" style="margin-bottom:8px">${m.emoji}</div><div style="font-size:13px; font-weight:600; line-height:1.25">${m.name}</div><div class="row" style="margin-top:4px"><b>${rupee(m.price)}</b>${m.student?'<span class="tag">STUDENT</span>':''}</div><div class="tiny">${rest(m.rid).name}</div></div>`).join('') || '<div class="mut">Nothing fits that filter. Try a higher budget.</div>'}</div>
+    <h3>Restaurants on your campus</h3>
+    ${RESTS.map(r => `<div class="card row" style="cursor:pointer" onclick="openRest('${r.id}')"><div class="food">${r.emoji}</div><div class="grow"><b>${r.name}</b> ${r.live?'<span class="tag g">MCP</span>':''}<div class="mut">${r.cuisine}</div><div class="tiny">★ ${r.rating} · ${r.eta}</div></div><span>›</span></div>`).join('')}
+    <h3>Campus Experiences <small>roadmap · hypothetical</small></h3>
+    <div class="card" style="background:#1C1C1E; color:#fff"><span class="tag">CONCEPT</span><div style="font-weight:700; margin-top:6px">Fest Night batch 🎸</div><div style="font-size:12px; opacity:.85">Brand-sponsored combos delivered to the fest ground hub. This is an illustrative partnership idea.</div></div>
+  `};
+},
+
+/* ---------- 3. RESTAURANT ---------- */
+rest() {
+  const r = rest(S.rid), b = batchFor(r.id);
+  const mine = Object.values(S.cart).reduce((a, q) => a + q, 0);
+  const html = `
+    <div class="card"><div class="row"><div class="food">${r.emoji}</div><div class="grow"><b style="font-size:16px">${r.name}</b><div class="mut">${r.cuisine} · ★ ${r.rating}</div></div></div>
+      ${b ? `<div style="margin-top:10px">${batchBar(b)}</div>` : ''}</div>
+    <div class="seg" style="margin:4px 0 10px">
+      <button class="${S.mode==='solo'?'on':''}" onclick="S.mode='solo';save();render()">🧍 Just me</button>
+      <button class="${S.mode==='group'?'on':''}" onclick="startGroup()">👥 Group order</button></div>
+    ${S.mode==='group' && S.group ? `<div class="card row" style="background:var(--or-l)"><div class="grow"><b>Group ${S.group.code}</b><div class="mut">${S.group.members.length + 1} people in this cart</div></div><button class="btn sm" onclick="tab('group')">View group</button></div>` : ''}
+    <h3>Menu <small>student combos first</small></h3>
+    ${r.menu.slice().sort((a,b)=>(b.student?1:0)-(a.student?1:0)).map(m => {
+      const q = S.cart[m.id] || 0, over = m.price > S.budget;
+      return `<div class="card row"><div class="grow"><div><span class="veg ${m.veg?'':'nv'}"></span>${m.student?'<span class="tag">STUDENT COMBO</span>':''} ${over?'<span class="tag k">over budget</span>':''}</div><b style="display:block; margin-top:3px">${m.name}</b><div>${rupee(m.price)}</div></div>
+      <div style="text-align:center"><div class="food" style="width:64px;height:64px;margin-bottom:-12px">${m.emoji}</div>
+      ${q ? `<div class="qty" style="background:#fff; position:relative"><button onclick="qty('${m.id}',-1)">−</button><span>${q}</span><button onclick="qty('${m.id}',1)">+</button></div>` : `<button class="add" style="position:relative" onclick="qty('${m.id}',1)">ADD</button>`}</div></div>`; }).join('')}`;
+  return { title: r.name, html, after() {
+    if (mine) $('#cartbar').innerHTML = `<div class="cartbar" onclick="${S.mode==='group'?"tab('group')":"go('checkout')"}"><span>${mine} item${mine>1?'s':''} · ${rupee(sub(S.cart))}</span><span>${S.mode==='group'?'Go to group cart':'Checkout'} →</span></div>`;
+  }};
+},
+
+/* ---------- 4. BATCHES ---------- */
+batches() {
+  return { title:'Campus Batches', html: `
+    <div class="card" style="background:var(--or-l)"><b>How Campus Batch works</b><div class="mut" style="margin-top:4px">Orders from your campus to the same restaurant are pooled into one scheduled trip. The order goes ahead once it reaches the minimum size (marked on the bar). If it doesn't, you can switch to normal delivery or cancel for free.</div></div>
+    ${S.batches.map(batchCard).join('')}` };
+},
+
+/* ---------- 5. GROUP CART ---------- */
+group() {
+  if (!S.group) return { title:'Group order', html: `
+    <div class="card" style="text-align:center; padding:26px 16px"><div style="font-size:40px">👥</div><h3 style="justify-content:center">Order together, pay separately</h3>
+    <p class="mut">Start a shared cart and invite your roommates. Each person picks their own food and pays only for what they ordered.</p>
+    <button class="btn" style="margin-top:14px" onclick="S.rid=S.rid||'r1';startGroup();">Start a group cart</button></div>` };
+  const b = bill(), split = S.group.split;
+  return { title:'Group cart', html: `
+    <div class="card"><div class="row"><div class="grow"><b>Group ${S.group.code}</b> · ${rest(S.rid).name}<div class="tiny">Share this link with friends</div></div></div>
+      <div class="row" style="margin-top:8px"><input type="text" readonly value="swiggy.campus/join/${S.group.code}"><button class="btn sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('swiggy.campus/join/${S.group.code}');toast('Invite link copied (simulated link)')">Copy</button></div>
+      ${S.group.members.length < SEED.friends.length ? `<button class="btn sec" style="margin-top:8px" onclick="simJoin()">＋ Simulate a friend joining</button>` : ''}</div>
+    ${members().map(m => `<div class="card"><div class="row"><div class="av" style="background:${m.color}">${m.name[0]}</div><div class="grow"><b>${m.name}</b><div class="tiny">${Object.keys(m.items).length ? Object.entries(m.items).map(([id,q])=>`${q}× ${item(id).name}`).join(', ') : 'Hasn\'t added anything yet'}</div></div><b>${rupee(sub(m.items))}</b></div>
+      ${m.id==='u1' ? `<button class="btn ghost" onclick="go('rest')">${Object.keys(m.items).length?'Edit my items':'＋ Add my items'}</button>` : ''}</div>`).join('')}
+    <h3>Split the bill</h3>
+    <div class="seg"><button class="${split==='item'?'on':''}" onclick="S.group.split='item';save();render()">By item (pay for what you ordered)</button><button class="${split==='equal'?'on':''}" onclick="S.group.split='equal';save();render()">Split equally</button></div>
+    <div class="card" style="margin-top:10px">${b.shares.map(s=>`<div class="line"><span>${s.name}</span><span>${rupee(s.food)} + ${rupee(s.fee)} fee = <b>${rupee(s.total)}</b></span></div>`).join('') || '<div class="mut">Add items to see the split.</div>'}</div>
+    <button class="btn" ${b.food ? '' : 'disabled'} onclick="go('checkout')">Continue to checkout</button>` };
+},
+
+/* ---------- 6. CHECKOUT ---------- */
+checkout() {
+  const r = rest(S.rid), bt = batchFor(S.rid), b = bill(), f = S.settings.fees;
+  if (!S.batchId && bt) S.batchId = bt.id;
+  const others = b.shares.filter(s => s.id !== 'u1');
+  const paidAll = b.shares.every(s => S.payments[s.id]);
+  const isBatch = S.delivery === 'batch';
+  return { title:'Checkout', html: `
+    <h3>How should it reach you?</h3>
+    ${bt ? `<button class="opt ${isBatch?'on':''}" onclick="S.delivery='batch';save();render()"><div class="row"><div class="grow"><b>🚚 Join the Campus Batch · ${bt.time}</b><div class="tiny">${bt.label} → ${hub(bt.hub).name} · order closes ${bt.cutoff}</div></div><span class="save">${rupee(f.batchFeePerPerson)}/person</span></div>${batchBar(bt, b.n)}</button>` : ''}
+    <button class="opt ${!isBatch?'on':''}" onclick="S.delivery='solo';save();render()"><div class="row"><div class="grow"><b>🛵 Regular delivery · 35–45 min</b><div class="tiny">To your room address</div></div><span class="tag k">${rupee(b.soloFeeEach)}/person</span></div></button>
+    ${isBatch && b.saving > 0 ? `<div class="card" style="background:var(--green-l)"><b style="color:var(--green)">You${b.n>1?' all':''} save ${rupee(b.saving)} on fees by joining the batch</b><div class="tiny">${b.n>1?'Group ':''}Fees drop from ${rupee(b.soloFeeEach)} to ${rupee(f.batchFeePerPerson)} per person, because the trip cost is shared across the batch. Fees are illustrative.</div></div>` : ''}
+    ${isBatch ? `<h3>Pickup point</h3>${campus().hubs.map(h=>`<button class="opt ${S.hub===h.id?'on':''}" onclick="S.hub='${h.id}';save();render()">📍 ${h.name}<div class="tiny">${h.note}</div></button>`).join('')}` : ''}
+    <h3>Bill summary</h3>
+    <div class="card">
+      <div class="line"><span>Food total (${b.ms.length} ${b.ms.length>1?'people':'person'})</span><span>${rupee(b.food)}</span></div>
+      <div class="line"><span>${isBatch?'Batch fee':'Delivery + platform fees'}</span><span>${rupee(b.fees)}</span></div>
+      <div class="line tot"><span>Total</span><span>${rupee(b.total)}</span></div></div>
+    <h3>Payments <small>everyone pays their own share by UPI (simulated)</small></h3>
+    <div class="card">${b.shares.map(s=>`<div class="row" style="padding:6px 0"><div class="av" style="background:${s.color}">${s.name[0]}</div><div class="grow"><b>${s.name}</b><div class="tiny">${rupee(s.total)}</div></div>
+      ${S.payments[s.id] ? '<span class="paid">✓ Paid</span>' : s.id==='u1' ? `<button class="btn sm" onclick="pay('u1')">Pay ${rupee(s.total)}</button>` : '<span class="unpaid">Pending</span>'}</div>`).join('')}
+      ${others.length && others.some(s=>!S.payments[s.id]) ? `<button class="btn sec" style="margin-top:8px" onclick="simPayAll()">Simulate friends paying</button>` : ''}
+      ${others.length ? `<div class="tiny" style="margin-top:6px">If someone hasn't paid by the cut-off, their items drop out and the rest of the order still goes through.</div>` : ''}</div>
+    <button class="btn" ${paidAll && b.food ? '' : 'disabled'} onclick="placeOrder()">${paidAll ? 'Place order' : 'Waiting for everyone to pay'}</button>` };
+},
+
+/* ---------- 7. ORDER TRACKING ---------- */
+track() {
+  const o = S.order; if (!o) return VIEWS.home();
+  const bt = batch(o.batchId);
+  const stages = o.batch
+    ? ['Joined the batch','Batch locked at cut-off ('+bt.cutoff+')','Restaurant cooking the whole batch','One rider on the way to the hub','Ready at '+hub(o.hub).name+'. Show your code', 'Collected 🎉']
+    : ['Order placed','Restaurant preparing','Rider on the way','Delivered 🎉'];
+  const st = Math.min(S.orderStage, stages.length - 1), done = st === stages.length - 1;
+  return { title:'Your order', html: `
+    <div class="card"><div class="row"><div class="food">${rest(o.rid).emoji}</div><div class="grow"><b>${rest(o.rid).name}</b><div class="mut">${o.batch ? bt.label+' · arriving '+bt.time : 'Regular delivery'} · ${o.people} ${o.people>1?'people':'person'}</div></div><b>${rupee(o.total)}</b></div></div>
+    ${o.batch ? `<div class="card">${batchBar(bt)}<div class="tiny">${bt.joined} orders in this trip, so you save ${rupee(o.saving)} on fees</div></div>` : ''}
+    <div class="card"><div class="steps">${stages.map((s,i)=>`<div class="s ${i<st?'done':i===st?'cur':''}">${s}</div>`).join('')}</div>
+      ${!done ? `<button class="btn sec" onclick="S.orderStage++;save();render()">Simulate next step ▸</button>` : ''}</div>
+    ${o.batch && st >= 4 ? `<div class="card"><div class="tiny" style="text-align:center; margin-bottom:6px">Pickup code at ${hub(o.hub).name}</div><div class="code">${o.code}</div><div class="tiny" style="text-align:center; margin-top:6px">${hub(o.hub).note}. The food is held in a hot box for 15 minutes.</div></div>` : ''}
+    ${done ? `<div class="card" style="background:var(--green-l); text-align:center"><div style="font-size:30px">🎁</div><b>+${o.pts} Student Rewards points earned</b><div class="tiny">Includes a +20 batch bonus</div><button class="btn" style="margin-top:10px" onclick="tab('rewards')">See my rewards</button></div>` : ''}` };
+},
+
+/* ---------- 8. REWARDS ---------- */
+rewards() {
+  const perks = [
+    { n:'Free batch fee on your next order', c:100 },
+    { n:'₹40 off a meal over ₹199', c:250 },
+    { n:'Dineout: 15% off a group table (roadmap)', c:400 },
+  ];
+  return { title:'Campus Rewards', html: `
+    <div class="hero"><div class="tiny" style="color:#fff; opacity:.85">SWIGGY STUDENT REWARDS · CAMPUS</div><h1 style="font-size:34px">${S.points} pts</h1><p>Earn 1 point per ₹10 spent, plus +20 for every batch order and +30 when a friend joins your group for the first time.</p></div>
+    <h3>Redeem</h3>
+    ${perks.map((p,i)=>`<div class="card row"><div class="grow"><b>${p.n}</b><div class="tiny">${p.c} pts</div></div><button class="btn sm" ${S.points>=p.c?'':'disabled'} onclick="redeem(${i},${p.c},'${p.n.replace(/'/g,'')}')">Redeem</button></div>`).join('')}
+    <h3>Student membership <small>roadmap · illustrative</small></h3>
+    <div class="card" style="border:1.5px dashed var(--or)"><b>Campus Plus · ₹49/month (concept)</b><div class="mut">Batch fee waived on 8 orders a month, plus 2× points. At 4+ orders a month it pays for itself.</div></div>
+    <h3>History</h3>
+    <div class="card">${S.history.slice().reverse().map(h=>`<div class="line"><span>${h.t}</span><span class="${h.p>0?'paid':'unpaid'}">${h.p>0?'+':''}${h.p}</span></div>`).join('')}</div>
+    <button class="btn ghost" style="margin-top:10px" onclick="go('settings')">⚙ Settings &amp; demo reset</button>` };
+},
+
+/* ---------- 9. SETTINGS ---------- */
+settings() {
+  const st = S.settings, f = st.fees;
+  return { title:'Settings', html: `
+    <h3>Data source</h3>
+    <div class="card">
+      <div class="seg"><button class="${st.source==='simulated'?'on':''}" onclick="S.settings.source='simulated';save();loadData()">Simulated</button><button class="${st.source==='mcp'?'on':''}" onclick="S.settings.source='mcp';save();loadData()">Swiggy MCP</button></div>
+      <div class="tiny" style="margin-top:8px">Status: <b>${DataSource.note || '-'}</b></div>
+      ${st.source==='mcp' ? `<label class="f">MCP JSON-RPC endpoint (local proxy that holds your MCP auth)</label><input type="url" id="mcpUrl" value="${st.mcpUrl}" placeholder="http://localhost:8787/mcp">
+      <label class="f">Restaurant search tool name</label><input type="text" id="mcpTool" value="${st.mcpTool}">
+      <button class="btn sm" style="margin-top:8px" onclick="S.settings.mcpUrl=$('#mcpUrl').value.trim();S.settings.mcpTool=$('#mcpTool').value.trim();save();loadData()">Connect &amp; reload</button>
+      <div class="tiny" style="margin-top:6px">Live results are tagged <span class="tag g">MCP</span>. If a call fails, the app says so and uses simulated data.</div>` : ''}
+    </div>
+    <h3>Fee assumptions <small>illustrative, not Swiggy pricing</small></h3>
+    <div class="card">
+      <label class="f">Regular delivery fee per order (₹)</label><input type="number" value="${f.soloDeliveryPerOrder}" onchange="S.settings.fees.soloDeliveryPerOrder=+this.value;save()">
+      <label class="f">Platform fee per person (₹)</label><input type="number" value="${f.platformPerPerson}" onchange="S.settings.fees.platformPerPerson=+this.value;save()">
+      <label class="f">Campus Batch fee per person (₹)</label><input type="number" value="${f.batchFeePerPerson}" onchange="S.settings.fees.batchFeePerPerson=+this.value;save()">
+    </div>
+    <button class="btn sec" onclick="if(confirm('Reset the demo to its starting state?')){localStorage.removeItem(KEY);S=fresh();save();render();}">↺ Reset demo</button>` };
+},
+};
+
+/* ===================== COMPONENTS ===================== */
+function batchBar(b, adding = 0) {
+  const pct = Math.min(100, (b.joined + adding) / b.cap * 100), minPct = b.min / b.cap * 100, ok = b.joined + adding >= b.min;
+  return `<div class="row" style="justify-content:space-between"><span class="tiny"><b style="color:var(--ink)">${b.joined + adding}/${b.cap}</b> joined · min ${b.min}</span>${ok ? '<span class="tag g">CONFIRMED</span>' : `<span class="tag">${b.min - b.joined - adding} more needed</span>`}</div>
+    <div class="prog"><i style="width:${pct}%"></i><span class="min" style="left:${minPct}%"></span></div>`;
+}
+function batchCard(b) {
+  const r = rest(b.rid), f = S.settings.fees, sv = f.soloDeliveryPerOrder + f.platformPerPerson - f.batchFeePerPerson;
+  return `<div class="card batch" style="cursor:pointer" onclick="openRest('${b.rid}')"><div class="row"><div class="food" style="width:44px;height:44px;font-size:24px">${r.emoji}</div><div class="grow"><b>${r.name}</b> · ${b.label}<div class="tiny">Arrives ${b.time} at ${hub(b.hub).name} · closes ${b.cutoff}</div></div><span class="save">save ${rupee(sv)}</span></div>${batchBar(b)}</div>`;
+}
+
+/* ===================== ACTIONS ===================== */
+function openRest(rid) { if (S.rid && S.rid !== rid && (Object.keys(S.cart).length || S.group)) { if (!confirm('Start a new cart at this restaurant? Your current cart will be cleared.')) return; S.cart = {}; S.group = null; S.mode = 'solo'; S.payments = {}; }
+  S.rid = rid; S.batchId = batchFor(rid)?.id || null; S.delivery = S.batchId ? 'batch' : 'solo'; go('rest'); }
+function qty(id, d) { S.cart[id] = (S.cart[id] || 0) + d; if (S.cart[id] <= 0) delete S.cart[id]; S.payments = {}; save(); render(); }
+function startGroup() { S.mode = 'group'; if (!S.group) { S.group = { code: 'GLB' + Math.floor(1000 + Math.random() * 9000), members: [], split: 'item' }; toast('Group cart created. Share the link with friends'); } S.payments = {}; save(); render(); }
+function simJoin() {
+  const f = SEED.friends[S.group.members.length]; if (!f) return;
+  const items = {}; f.pick.forEach(id => { if (item(id)?.rid === S.rid) items[id] = 1; });
+  if (!Object.keys(items).length) { const m = rest(S.rid).menu.find(x => x.student) || rest(S.rid).menu[0]; items[m.id] = 1; }
+  S.group.members.push({ id: f.id, name: f.name, color: f.color, items }); S.payments = {};
+  save(); render(); toast(`${f.name} joined and added ${Object.keys(items).map(i => item(i).name).join(', ')}`);
+}
+function pay(uid) { toast('Opening UPI… (simulated)'); setTimeout(() => { S.payments[uid] = true; save(); render(); toast('Payment successful (simulated)'); }, 700); }
+function simPayAll() { bill().shares.forEach((s, i) => { if (s.id !== 'u1') setTimeout(() => { S.payments[s.id] = true; save(); render(); toast(`${s.name} paid ${rupee(s.total)}`); }, 500 * (i + 1)); }); }
+function placeOrder() {
+  const b = bill(), isBatch = S.delivery === 'batch', bt = batch(S.batchId);
+  if (isBatch && bt) bt.joined = Math.min(bt.cap, bt.joined + b.n);
+  const pts = Math.round(sub(S.cart) / 10) + (isBatch ? 20 : 0) + (S.group ? S.group.members.length * 30 : 0);
+  S.order = { rid: S.rid, batch: isBatch, batchId: S.batchId, hub: S.hub, total: b.total, people: b.n, saving: isBatch ? b.saving : 0, code: String(Math.floor(1000 + Math.random() * 9000)), pts };
+  S.points += pts;
+  S.history.push({ t: `${rest(S.rid).name}${isBatch ? ' · batch bonus' : ''}${S.group && S.group.members.length ? ' · friends joined' : ''}`, p: pts });
+  S.orderStage = 0; S.cart = {}; S.group = null; S.mode = 'solo'; S.payments = {};
+  S.stack = []; S.tab = 'home'; go('track', { replace: true }); toast('Order placed!');
+}
+function redeem(i, c, n) { S.points -= c; S.history.push({ t: 'Redeemed: ' + n, p: -c }); save(); render(); toast('Reward unlocked: ' + n); }
+async function loadData() { RESTS = await DataSource.restaurants(); render(); }
+
+/* boot */
+if (S.screen === 'onboard') render(); else loadData();
+</script>
+</body>
+</html>
